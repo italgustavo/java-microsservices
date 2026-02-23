@@ -11,10 +11,11 @@ import java.util.Optional;
 
 @Service
 public class CustomerService {
+
     @Autowired
     private CustomerRepository customerRepository;
 
-    public Page<Customer> getCustomer(Pageable pageable) {
+    public Page<Customer> getCustomer(final Pageable pageable) {
         return customerRepository.findAll(pageable);
     }
 
@@ -22,24 +23,24 @@ public class CustomerService {
         return customerRepository.findAll();
     }
 
-    public Customer getCustomerById(String id) {
+    public Customer getCustomerById(final String id) {
         return customerRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("No customer by ID: " + id));
     }
 
-    public Customer getCustomerByEmail(String email){
+    public Customer getCustomerByEmail(final String email){
         return customerRepository.findByEmail(email);
     }
 
-    public Customer saveCustomer(Customer customer) {
+    public Customer saveCustomer(final Customer customer) {
         return customerRepository.save(customer);
     }
 
     public Customer updateCustomer(Customer customer) {
-        Optional<Customer> customerDb = customerRepository.findById(customer.getId());
+        final Optional<Customer> customerDb = customerRepository.findById(customer.getId());
 
         if(customerDb.isPresent()) {
-            Customer customerUpdate = customerDb.get();
+           final Customer customerUpdate = customerDb.get();
 
             customerUpdate.setId(customer.getId());
             customerUpdate.setName(customer.getName());
@@ -52,8 +53,8 @@ public class CustomerService {
         }
     }
 
-    public void deleteCustomerById(String productId) {
-        Optional<Customer> customerDb = customerRepository.findById(productId);
+    public void deleteCustomerById(final String productId) {
+        final Optional<Customer> customerDb = customerRepository.findById(productId);
 
         if(customerDb.isPresent()) {
             customerRepository.delete(customerDb.get());

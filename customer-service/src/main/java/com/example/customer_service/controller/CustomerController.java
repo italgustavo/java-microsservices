@@ -19,40 +19,53 @@ public class CustomerController {
 
     @GetMapping("/customers")
     public ResponseEntity<?> getCustomers(
-            @RequestParam(required = false) String id,
-            @RequestParam(required = false) String email,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(required = false) final String id,
+            @RequestParam(required = false) final String email,
+            @RequestParam(defaultValue = "0") final int page,
+            @RequestParam(defaultValue = "10") final int size) {
 
-        if (id != null) {
-            Customer customer = customerService.getCustomerById(id);
+        if (!id.isEmpty()) {
+            final Customer customer = customerService.getCustomerById(id);
             return customer != null ? ResponseEntity.ok(customer) : ResponseEntity.notFound().build();
         }
 
-        if (email != null) {
-            Customer customer = customerService.getCustomerByEmail(email);
+        if (!email.isEmpty()) {
+            final Customer customer = customerService.getCustomerByEmail(email);
             return customer != null ? ResponseEntity.ok(customer) : ResponseEntity.notFound().build();
         }
 
-        Pageable pageable = PageRequest.of(page, size);
-        Page<Customer> customers = customerService.getCustomer(pageable);
+        final Pageable pageable = PageRequest.of(page, size);
+        final Page<Customer> customers = customerService.getCustomer(pageable);
         return ResponseEntity.ok(customers);
     }
 
     @PostMapping ("/customers")
-    public ResponseEntity<Customer> saveCustomer(@RequestBody Customer customer) {
-        return ResponseEntity.ok(customerService.saveCustomer(customer));
+    public ResponseEntity<Customer> saveCustomer( final Customer customer) {
+
+        if(customer != null) {
+            return ResponseEntity.ok(customerService.saveCustomer(customer));
+        }
+
+        return  ResponseEntity.notFound().build();
     }
 
     @PutMapping("/customers/{id}")
-    public ResponseEntity<Customer> updateCustomer(@PathVariable String id, @RequestBody Customer customer){
-        customer.setId(id);
-        return ResponseEntity.ok().body(customerService.updateCustomer(customer));
+    public ResponseEntity<Customer> updateCustomer(@PathVariable final String id, @RequestBody final Customer customer){
+        if(id != null || customer != null){
+            customer.setId(id);
+            return ResponseEntity.ok().body(customerService.updateCustomer(customer));
+        }
+
+        return ResponseEntity.notFound().build();
+
     }
 
     @DeleteMapping("/customers/{id}")
-    public HttpStatus deleteCustomer(@PathVariable String id){
-        customerService.deleteCustomerById(id);
-        return HttpStatus.OK;
+    public HttpStatus deleteCustomer(@PathVariable final String id){
+        if(id != null){
+            customerService.deleteCustomerById(id);
+            return HttpStatus.OK;
+        }
+            return HttpStatus.NOT_FOUND;
     }
 }
