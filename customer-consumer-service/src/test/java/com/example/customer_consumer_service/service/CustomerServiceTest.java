@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 
 @ExtendWith(MockitoExtension.class)
 public class CustomerServiceTest {
+    private final static String EMAIL = "test@gmail.com";
 
     @InjectMocks
     private CustomerService customerService;
@@ -25,46 +26,53 @@ public class CustomerServiceTest {
 
     @Test
     public void testCheckEmailExists_Sucess() {
-        Customer customer = new Customer();
-        customer.setEmail("test@gmail.com");
+        //Arrange
+        final Customer customer = new Customer();
+        customer.setEmail(EMAIL);
+        final ResponseEntity<String> mockResponse = ResponseEntity.ok("Customer found");
 
-        ResponseEntity<String> mockResponse = ResponseEntity.ok("Customer found");
-
+        //Act
         when(customerProxy.getCustomerByEmail(customer.getEmail())).thenReturn(mockResponse);
 
+        //Assert
         boolean exists = customerService.checkEmailExists(customer);
 
         assertTrue(exists);
-        verify(customerProxy, times(1)).getCustomerByEmail(customer.getEmail());
+        verify(customerProxy).getCustomerByEmail(customer.getEmail());
     }
 
     @Test
     public void testCheckEmailExists_EmailDoesNotExist() {
-        Customer customer = new Customer();
-        customer.setEmail("test@gmail.com");
+        //Arrange
+        final Customer customer = new Customer();
+        customer.setEmail(EMAIL);
 
-        ResponseEntity<String> mockResponse = ResponseEntity.ok().build();
+        final ResponseEntity<String> mockResponse = ResponseEntity.ok().build();
 
+        //Act
         when(customerProxy.getCustomerByEmail(customer.getEmail())).thenReturn(mockResponse);
 
+        //Assert
         boolean exists = customerService.checkEmailExists(customer);
 
         assertFalse(exists);
-        verify(customerProxy, times(1)).getCustomerByEmail(customer.getEmail());
+        verify(customerProxy).getCustomerByEmail(customer.getEmail());
     }
 
     @Test
     public void testCheckEmailExists_ErrorResponse() {
-        Customer customer = new Customer();
-        customer.setEmail("test@example.com");
+        //Arrange
+        final Customer customer = new Customer();
+        customer.setEmail(EMAIL);
+        final ResponseEntity<String> mockResponse = ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
 
-        ResponseEntity<String> mockResponse = ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-
+        //Act
         when(customerProxy.getCustomerByEmail(customer.getEmail())).thenReturn(mockResponse);
 
+        //Assert
         boolean exists = customerService.checkEmailExists(customer);
 
         assertFalse(exists);
-        verify(customerProxy, times(1)).getCustomerByEmail(customer.getEmail());
+        verify(customerProxy).getCustomerByEmail(customer.getEmail());
     }
 }

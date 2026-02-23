@@ -5,6 +5,7 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
 public class CustomerProxy {
@@ -12,34 +13,32 @@ public class CustomerProxy {
     @Autowired
     private RestTemplate restTemplate;
 
-    public ResponseEntity<String> sendCustomer(Customer customer){
-        String url = "http://localhost:8081/v1/customers";
+    private final static String URI = "http://localhost:8081/v1/customers";
 
-        HttpHeaders headers = new HttpHeaders();
+    public ResponseEntity<String> sendCustomer(final Customer customer){
+        final HttpHeaders headers = new HttpHeaders();
         headers.set("Content-Type", "application/json");
 
-        HttpEntity<Customer> requestEntity = new HttpEntity<>(customer, headers);
+        final HttpEntity<Customer> requestEntity = new HttpEntity<>(customer, headers);
 
         try {
-            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
+            final ResponseEntity<String> response = restTemplate.exchange(URI, HttpMethod.POST, requestEntity, String.class);
             return response.hasBody() ? response : ResponseEntity.notFound().build();
         } catch (RestClientException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error post customer");
         }
-
-        //return restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
     }
 
-    public ResponseEntity<String> getCustomerByEmail(String email) {
-        String url = "http://localhost:8081/v1/customers?email=" + email;
+    public ResponseEntity<String> getCustomerByEmail(final String email) {
+        final String url = UriComponentsBuilder.fromHttpUrl(URI).queryParam("email", email).toString();
 
-        HttpHeaders headers = new HttpHeaders();
+        final HttpHeaders headers = new HttpHeaders();
         headers.set("Content-Type", "application/json");
 
-        HttpEntity<String> requestEntity = new HttpEntity<>(headers);
+        final HttpEntity<String> requestEntity = new HttpEntity<>(headers);
 
         try {
-            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, requestEntity, String.class);
+            final ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, requestEntity, String.class);
             return response.hasBody() ? response : ResponseEntity.notFound().build();
         } catch (RestClientException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error get customer");

@@ -26,53 +26,51 @@ public class MessageListenerTest {
     @Mock
     private CustomerProxy customerProxy;
 
-    @Mock
-    private ObjectMapper objectMapper;
-
     @Test
     public void testReceiveMessage_CustomerDoesNotExist() throws Exception {
-
-        Customer customer = new Customer();
+        //Arrange
+        final Customer customer = new Customer();
         customer.setEmail("test@gmail.com");
+        final Message message = new Message(convertToMessage(customer).getBody());
 
-        Message message = new Message(convertToMessage(customer).getBody());
-
+        //Act
         when(customerService.checkEmailExists(customer)).thenReturn(false);
-
         messageListener.receiveMessage(message);
 
+        //Assert
         verify(customerService, times(1)).checkEmailExists(customer);
     }
 
     @Test
     public void testReceiveMessage_CustomerExists() throws Exception {
+        //Arrange
+        final Customer customer = new Customer("Name01", "Street01", "test@example.com");
+        final Message message = new Message(convertToMessage(customer).getBody());
 
-        Customer customer = new Customer("Name01", "Street01", "test@example.com");
-        Message message = new Message(convertToMessage(customer).getBody());
-
-        when(objectMapper.readValue(message.getBody(), Customer.class)).thenReturn(customer);
+        //Act
         when(customerService.checkEmailExists(customer)).thenReturn(true);
-
         messageListener.receiveMessage(message);
 
+        //Assert
         verify(customerService, times(1)).checkEmailExists(customer);
     }
 
     @Test
     public void testReceiveMessage_ConversionError() throws Exception {
-        Message message = new Message("invalid".getBytes());
+        //Arrange
+        final Message message = new Message("invalid".getBytes());
 
-        when(objectMapper.readValue(message.getBody(), Customer.class)).thenThrow(new RuntimeException("Conversion error"));
-
+        //Act
         messageListener.receiveMessage(message);
 
+        //Assert
         verify(customerService, never()).checkEmailExists(any());
         verify(customerProxy, never()).sendCustomer(any());
     }
 
     public Message convertToMessage(Customer customer) throws Exception {
         final ObjectMapper objectMapper = new ObjectMapper();
-        byte[] messageBody = objectMapper.writeValueAsBytes(customer);
+        final byte[] messageBody = objectMapper.writeValueAsBytes(customer);
 
         MessageProperties messageProperties = new MessageProperties();
         messageProperties.setContentType(MessageProperties.CONTENT_TYPE_JSON);

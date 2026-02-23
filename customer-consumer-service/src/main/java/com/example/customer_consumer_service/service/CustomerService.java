@@ -14,8 +14,8 @@ public class CustomerService {
     @Autowired
     private CustomerProxy customerProxy;
 
-    public boolean checkEmailExists(Customer customer) {
-        ResponseEntity<String> response = customerProxy.getCustomerByEmail(customer.getEmail());
+    public boolean checkEmailExists(final Customer customer) {
+        final ResponseEntity<String> response = customerProxy.getCustomerByEmail(customer.getEmail());
         return response.getStatusCode() == HttpStatus.OK && response.hasBody();
     }
 }

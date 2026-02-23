@@ -21,10 +21,10 @@ public class MessageListener {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @RabbitListener(queues = "${spring.rabbitmq.queue}")
-    public void receiveMessage(Message message){
+    public void receiveMessage(final Message message){
 
         try{
-            Customer customer = objectMapper.readValue(message.getBody(), Customer.class);
+            final Customer customer = objectMapper.readValue(message.getBody(), Customer.class);
 
             if(!customerService.checkEmailExists(customer)) {
                 customerProxy.sendCustomer(customer);
