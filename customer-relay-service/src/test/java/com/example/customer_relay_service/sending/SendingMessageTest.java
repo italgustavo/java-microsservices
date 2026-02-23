@@ -26,13 +26,14 @@ public class SendingMessageTest {
     @Value("${spring.rabbitmq.routingkey}")
     private String routingKey ;
 
-    private Customer customer = new Customer("name01", "test01@gmail.com", "street 01");
+    private final Customer customer = new Customer("name01", "test01@gmail.com", "street 01");
 
     @Test
     public void testSendMessagesSuccess() {
+        //Arrange & act
+        final String result = sendingMessage.sendMessages(customer);
 
-        String result = sendingMessage.sendMessages(customer);
-
+        //Assert
         verify(rabbitTemplate).convertAndSend(exchange, routingKey, customer);
         assertEquals("Message sent successfully", result);
     }
@@ -40,11 +41,13 @@ public class SendingMessageTest {
 
     @Test
     public void testSendMessagesFailure() {
+        //Arrange
+        final String result = sendingMessage.sendMessages(customer);
 
+        //Act
         doThrow(new RuntimeException("Rabbit error")).when(rabbitTemplate).convertAndSend(exchange, routingKey, customer);
 
-        String result = sendingMessage.sendMessages(customer);
-
+        //Assert
         assertEquals("java.lang.RuntimeException: Rabbit errorError sending messages", result);
     }
 }

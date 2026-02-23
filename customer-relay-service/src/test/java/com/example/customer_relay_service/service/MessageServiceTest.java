@@ -22,31 +22,38 @@ public class MessageServiceTest {
 
     @Test
     public void testPostMessage_Success() {
+        //Arrange
+        final Customer customer = new Customer("name01", "test01@gmail.com", "Street 01");
+        final String result = messageService.postMessage(List.of(customer));
 
-        Customer customer = new Customer("name01", "test01@gmail.com", "Street 01");
+        //Act
         when(sendingMessages.sendMessages(customer)).thenReturn("Message sent successfully");
 
-        String result = messageService.postMessage(List.of(customer));
-
+        //Assert
         assertEquals("Message sent successfully", result);
-        verify(sendingMessages, times(1)).sendMessages(customer);
+        verify(sendingMessages).sendMessages(customer);
     }
 
     @Test
     public void testPostMessage_Error() {
-        Customer customer = new Customer("name01", "test01@gmail.com", "Street 01");
+        //Arrange
+        final Customer customer = new Customer("name01", "test01@gmail.com", "Street 01");
+        final String result = messageService.postMessage(List.of(customer));
+
+        //Act
         when(sendingMessages.sendMessages(customer)).thenReturn("Error post message");
 
-        String result = messageService.postMessage(List.of(customer));
-
+        //Assert
         assertEquals("Error post message", result);
-        verify(sendingMessages, times(1)).sendMessages(customer);
+        verify(sendingMessages).sendMessages(customer);
     }
 
     @Test
     public void testPostMessage_EmptyList() {
-        String result = messageService.postMessage(List.of());
+        //Arrange & Act
+        final String result = messageService.postMessage(List.of());
 
+        //Assert
         assertEquals("Error post message", result);
         verify(sendingMessages, times(0)).sendMessages(any());
     }

@@ -32,7 +32,7 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    public Binding binding(Queue queue, TopicExchange exchange){
+    public Binding binding(final Queue queue, final TopicExchange exchange){
         return BindingBuilder.bind(queue).to(exchange).with(routingkey);
     }
 
@@ -42,7 +42,7 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    public AmqpTemplate rabbitTemplate(ConnectionFactory connectionFactory){
+    public AmqpTemplate rabbitTemplate(final ConnectionFactory connectionFactory){
         final RabbitTemplate rabbitTemplate = new RabbitTemplate(connectionFactory);
         rabbitTemplate.setMessageConverter(jsonMessageConverter());
         return rabbitTemplate;

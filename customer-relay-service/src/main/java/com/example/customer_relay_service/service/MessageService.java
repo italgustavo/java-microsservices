@@ -13,8 +13,8 @@ public class MessageService {
     @Autowired
     private SendingMessage sendingMessages;
 
-    public String postMessage(List<Customer> customers){
-        for (Customer customer : customers){
+    public String postMessage(final List<Customer> customers){
+        for (final Customer customer : customers){
             return sendingMessages.sendMessages(customer);
         }
         return "Error post message";

@@ -18,7 +18,7 @@ public class SendingMessage {
     @Value("${spring.rabbitmq.routingkey}")
     private String routingKey;
 
-    public String sendMessages(Customer customer){
+    public String sendMessages(final Customer customer){
         try {
             rabbitTemplate.convertAndSend(exchange, routingKey, customer);
             return "Message sent successfully";

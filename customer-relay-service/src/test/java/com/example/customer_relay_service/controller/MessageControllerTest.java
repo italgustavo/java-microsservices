@@ -38,9 +38,11 @@ public class MessageControllerTest {
 
     @Test
     public void testSendMessages_Success() throws Exception {
-        List<Customer> customers = Arrays.asList(new Customer("name01", "test01@gmail.com", "Street 01"),
+        //Arrange
+        final List<Customer> customers = Arrays.asList(new Customer("name01", "test01@gmail.com", "Street 01"),
                 new Customer("name02", "test02@gmail.com", "Street 02"));
 
+        //Act
         when(messageService.postMessage(customers)).thenReturn("Messages sent successfully");
 
         mockMvc.perform(post("/v1/customers")
@@ -50,13 +52,16 @@ public class MessageControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string("Messages sent successfully"));
 
-        verify(messageService, times(1)).postMessage(customers);
+        //Assert
+        verify(messageService).postMessage(customers);
     }
 
     @Test
     public void testSendMessages_NoCustomers() throws Exception {
-        List<Customer> customers = Arrays.asList();
+        //Arrange
+        final List<Customer> customers = List.of();
 
+        //Act
         when(messageService.postMessage(customers)).thenReturn("Error sending messages");
 
         mockMvc.perform(post("/v1/customers")
@@ -65,7 +70,8 @@ public class MessageControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string("Error sending messages"));
 
-        verify(messageService, times(1)).postMessage(customers);
+        //Assert
+        verify(messageService).postMessage(customers);
     }
 
 }
